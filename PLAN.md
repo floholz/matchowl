@@ -9,6 +9,9 @@ here are archived in [`docs/plans/`](docs/plans/README.md).
 
 This file is the single source of truth for project state and direction.
 Update it as work lands; don't start parallel PLAN-*.md files again.
+The one exception is [`LAUNCH.md`](LAUNCH.md) (started 2026-12-05): the
+checklist of tasks before the public v1, where each one is worked out
+before its decision lands here.
 
 ---
 
