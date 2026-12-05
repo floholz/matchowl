@@ -1023,6 +1023,14 @@ add more):
 Record walkthrough verdicts and any directional decisions here, newest first,
 one line each with a date.
 
+- 2026-12-06 — Launch task 1, pool page matchday visuals (LAUNCH.md):
+  the h2h pool page shows the selected matchday's matches as the standard
+  match card (MatchGroup + MatchRow) for every matchday, played ones
+  included: this pool's pick badges on the tip capsule, Save Call and ban
+  in the tip drawer, duel points (picks applied) in the points column. The
+  old "Your matchday" picks panel is gone. The duel list puts each
+  player's Save Calls and ban on their own side (`banUsedA/B` replace
+  `bannedA/B`); my own picks show before kick-off, others' once revealed.
 - 2026-11-23 — Pools at the center (see "Next: pools at the center"):
   "playing" goes away, "my matches" = pools, followed teams, challenges and
   tipped matches; tabs Home · Matches · Pools · Friends; team identity

@@ -29,19 +29,14 @@ export function h2hGuide(saveCalls: number): Guide {
 				body: 'All the pairings of the matchday. With an odd number of players, one of you plays the Ghost — it scores the average of everyone else.'
 			},
 			{
-				target: 'h2h-save',
-				title: 'Save Call',
-				body: `Your banker: a Save Call makes a match count double for you. You get ${n} per matchday.`
-			},
-			{
-				target: 'h2h-ban',
-				title: 'Ban',
-				body: "Take one match away from your rival: their points on it don't count. If they made it a Save Call, your ban only cancels the double."
+				target: 'h2h-calls',
+				title: 'Save Call and ban',
+				body: `Tap your tip on a match: next to the score sit your picks. A Save Call makes a match count double for you (you get ${n} per matchday). Your ban takes one match away from your rival; on their Save Call it only cancels the double.`
 			},
 			{
 				target: 'h2h-calls',
 				title: 'Hidden until kick-off',
-				body: 'Your rival only sees your Save Calls and your ban once that match kicks off. Until then you can move them — each one locks at its own kick-off.'
+				body: 'The badges on your tip show your picks and, once a match kicks off, your rival’s. Your rival sees yours only then too. Until a match kicks off you can move your picks.'
 			},
 			{
 				target: 'h2h-table',

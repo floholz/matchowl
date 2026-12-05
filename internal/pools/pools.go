@@ -187,7 +187,8 @@ func seasonViews(app core.App, lg *core.Record) []map[string]any {
 		}
 		if c, err := app.FindRecordById("competitions", t.GetString("competition")); err == nil {
 			v["competition"] = map[string]any{
-				"key": c.GetString("key"), "name": c.GetString("name"), "shortName": c.GetString("shortName"),
+				"id": c.Id, "key": c.GetString("key"), "name": c.GetString("name"), "shortName": c.GetString("shortName"),
+				"logo": c.GetString("logo"), // the crest on the pool's match card
 			}
 		}
 		out = append(out, v)

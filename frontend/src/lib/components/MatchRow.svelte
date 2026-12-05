@@ -33,6 +33,7 @@
 	import Stepper from './Stepper.svelte';
 	import H2HPickButtons from './H2HPickButtons.svelte';
 	import { h2hStore } from '$lib/h2h.svelte';
+	import type { H2HPickMark } from '$lib/api';
 	import { auth } from '$lib/auth.svelte';
 	import { ChevronRight, Check } from '@lucide/svelte';
 	import BoxingGlove from './BoxingGlove.svelte';
@@ -51,7 +52,8 @@
 		href = '',
 		sub = '',
 		onSelect = undefined,
-		selected = false
+		selected = false,
+		marks: marksIn = undefined
 	}: {
 		match: Match;
 		/** The editor drawer is open (the parent keeps one open at a time). */
@@ -75,6 +77,9 @@
 		onSelect?: () => void;
 		/** The row whose match the panel shows. */
 		selected?: boolean;
+		/** Head-to-head marks for one pool (the pool page); by default the
+		 *  capsule merges every h2h pool of mine. */
+		marks?: H2HPickMark | null;
 	} = $props();
 
 	const teamOf = (id: string) => (team ? team(id) : tipsStore.team(id));
@@ -175,7 +180,7 @@
 	$effect(() => {
 		if (auth.isAuthed) h2hStore.load().catch(() => {});
 	});
-	let marks = $derived(h2hStore.marks(match.id));
+	let marks = $derived(marksIn !== undefined ? marksIn : h2hStore.marks(match.id));
 	let tipScore = $derived(existing ? legScore(existing) : null);
 	let tipAdv = $derived(existing && phased ? sideOf(existing.advancer) : '');
 	let capState = $derived.by(() => {

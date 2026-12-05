@@ -22,7 +22,7 @@ export interface PoolSeason {
 	name: string;
 	shortName: string;
 	status: string;
-	competition?: { key: string; name: string; shortName: string };
+	competition?: { id?: string; key: string; name: string; shortName: string; logo?: string };
 }
 
 /** How a pool plays its season: one points table, or matchday duels. */
@@ -84,11 +84,12 @@ export interface H2HPair {
 	/** 3 / 1 / 0 each. */
 	ptsA: number;
 	ptsB: number;
-	/** Revealed picks: save calls that have kicked off, and whether the rival's ban is out. */
+	/** Revealed picks, on the side of whoever played them: Save Calls
+	 *  that have kicked off, and whether that player's ban is out. */
 	savesA: number;
 	savesB: number;
-	bannedA: boolean;
-	bannedB: boolean;
+	banUsedA: boolean;
+	banUsedB: boolean;
 }
 export interface H2HPickTeam {
 	id: string;
@@ -112,6 +113,10 @@ export interface H2HPickMatch {
 	banned: boolean;
 	rivalSaved: boolean;
 	rivalBanned: boolean;
+	knockout: boolean;
+	/** My duel points on it (Save Call and the rival's ban applied), once
+	 *  it counts for the round; absent while it doesn't (yet). */
+	points?: number;
 }
 /** One of my head-to-head pools' take on one match: what the tip drawer offers. */
 export interface H2HMatchPool {

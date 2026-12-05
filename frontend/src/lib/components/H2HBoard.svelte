@@ -2,17 +2,19 @@
      and a browser over every round the pool has played. Data comes from
      /api/pools/{id}/h2h (open rounds carry provisional scores). -->
 <script lang="ts">
-	import { api, type H2HOverview, type H2HPair, type H2HPerson, type H2HPicks, type H2HPickTeam, type PoolSeason } from '$lib/api';
+	import { api, type H2HOverview, type H2HPair, type H2HPerson, type H2HPicks, type PoolSeason } from '$lib/api';
 	import { auth } from '$lib/auth.svelte';
 	import { h2hStore } from '$lib/h2h.svelte';
 	import { pb } from '$lib/pb';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
-	import { teamLogoUrl } from '$lib/tips.svelte';
+	import { competitionLogoUrl } from '$lib/tournament.svelte';
+	import PoolMatchday from './PoolMatchday.svelte';
 	import Avatar from './Avatar.svelte';
 	import { guide } from '$lib/guide.svelte';
 	import { h2hGuide } from '$lib/guides';
 	import { Bot, Ghost as GhostIcon, ShieldCheck, Ban, ChevronRight } from '@lucide/svelte';
+	import { untrack } from 'svelte';
 
 	let {
 		poolId,
@@ -123,32 +125,48 @@
 		scrolledOnce = true;
 	});
 
-	// ---- picks: save calls and the ban, for the selected round while it
-	// takes them (open, or the one that opens next) ----
+	// ---- the selected matchday's matches, with my picks and duel points
+	// (the h2h picks payload; any matchday the pool plays) ----
 	let picks = $state<H2HPicks | null>(null);
 	let pickErr = $state('');
-	let pickBusy = $state('');
 	let pickRound = $derived.by(() => {
-		if (!data) return '';
+		if (!data || mode !== 'overview') return '';
 		if (selected === data.next?.key) return selected;
-		const r = data.rounds.find((r) => r.key === selected);
-		return r && r.status === 'open' ? r.key : '';
+		return data.rounds.some((r) => r.key === selected) ? selected : '';
 	});
+	function loadPicks(key: string, id: string) {
+		api
+			.h2hPicks(id, key)
+			.then((p) => {
+				if (key === pickRound && id === poolId) picks = p;
+			})
+			.catch(() => {
+				if (key === pickRound) pickErr = 'Could not load the matches.';
+			});
+	}
 	$effect(() => {
 		const key = pickRound;
 		const id = poolId;
 		picks = null;
 		pickErr = '';
-		if (!key) return;
-		api
-			.h2hPicks(id, key)
-			.then((p) => {
-				if (key === pickRound) picks = p;
-			})
-			.catch(() => (pickErr = 'Could not load your calls.'));
+		if (key) loadPicks(key, id);
 	});
+	// A pick or a tip changed somewhere (the tip drawer, another page): the
+	// shared store reloads, and so do the selected matchday's picks.
+	let storeSeen = h2hStore.pools;
+	$effect(() => {
+		const p = h2hStore.pools;
+		if (p === storeSeen) return;
+		storeSeen = p;
+		const key = untrack(() => pickRound);
+		if (key) loadPicks(key, poolId);
+	});
+	/** A tip was saved or a match finished: the to-dos and points move. */
+	function matchdayChanged() {
+		h2hStore.invalidate();
+	}
 	// The head-to-head guide (lib/guides.ts): the first time a member sees
-	// this board, once the picks it points at have loaded. ?guide=h2h
+	// this board, once the matchday it points at has loaded. ?guide=h2h
 	// (from /help) replays it.
 	let guided = false;
 	$effect(() => {
@@ -163,28 +181,46 @@
 			guide.play(g);
 		} else guide.offer(g);
 	});
-	/** The match the guide's Save Call and ban steps point at: the first
-	 *  that still takes picks. */
-	let guideMatch = $derived(picks ? (picks.matches.find((m) => !m.locked) ?? picks.matches[0])?.id : '');
-
-	async function setPick(m: { id: string; saved: boolean; banned: boolean }, kind: 'save' | 'ban') {
-		if (!picks || pickBusy) return;
-		pickBusy = m.id + kind;
-		pickErr = '';
-		try {
-			picks = await api.h2hSetPick(poolId, m.id, kind, kind === 'save' ? !m.saved : !m.banned);
-			h2hStore.invalidate();
-		} catch (e: unknown) {
-			const msg = (e as { response?: { error?: string } })?.response?.error;
-			pickErr = msg || 'Could not place that.';
-		} finally {
-			pickBusy = '';
+	/** The match card's second line: what is left, or how it went. */
+	let matchdaySub = $derived.by(() => {
+		if (!picks) return '';
+		const r = picks.round;
+		if (r.status === 'closed') return 'final';
+		const parts: string[] = [];
+		const untipped = picks.matches.filter((m) => !m.tip && !m.locked).length;
+		if (r.status === 'upcoming') parts.push(day(r.firstKickoff));
+		if (untipped) parts.push(`${untipped} to tip`);
+		if (picks.paired && !picks.closed) {
+			if (picks.saveCallsLeft > 0) parts.push(`Save Call ${picks.saveCallsLeft} left`);
+			if (!picks.ghost) parts.push(picks.mine.ban ? 'ban placed' : 'ban open');
 		}
+		return parts.join(' · ');
+	});
+	/** What a player has played in the selected round, on their own side:
+	 *  Save Calls and whether their ban is out. Others' picks show once
+	 *  revealed (at kick-off); mine show as soon as I place them. */
+	/** My own picks on the next matchday (only I see them before kick-off). */
+	const mineNext = () =>
+		picks && picks.round.key === selected
+			? { saves: picks.mine.saves.length, ban: !!picks.mine.ban, own: true }
+			: { saves: 0, ban: false, own: true };
+	function played(p: H2HPair, side: 'a' | 'b'): { saves: number; ban: boolean; own: boolean } {
+		const who = side === 'a' ? p.a : p.b;
+		if (who && who.userId === me && picks && picks.round.key === selected)
+			return { saves: picks.mine.saves.length, ban: !!picks.mine.ban, own: true };
+		return side === 'a'
+			? { saves: p.savesA, ban: p.banUsedA, own: false }
+			: { saves: p.savesB, ban: p.banUsedB, own: false };
 	}
-	const logo = (t: H2HPickTeam | null) => (t ? teamLogoUrl(t.id, t.logo) : '');
-	let untipped = $derived(picks ? picks.matches.filter((m) => !m.tip && !m.locked).length : 0);
-	const kick = (iso: string) => new Date(iso).toLocaleString(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
 </script>
+
+<!-- What one player has played this matchday, on their side of the duel:
+     their Save Calls and their ban. -->
+{#snippet marks(name: string, m: { saves: number; ban: boolean; own: boolean }, flip = false)}
+	{#if flip && m.ban}<span class="mark ban" title={m.own ? 'Your ban is placed' : `${name} has played their ban`}><Ban size={11} /></span>{/if}
+	{#if m.saves}<span class="mark" title={m.own ? `Your Save Calls: ${m.saves}` : `${name} has played ${m.saves} Save ${m.saves === 1 ? 'Call' : 'Calls'}`}><ShieldCheck size={11} />{m.saves}</span>{/if}
+	{#if !flip && m.ban}<span class="mark ban" title={m.own ? 'Your ban is placed' : `${name} has played their ban`}><Ban size={11} /></span>{/if}
+{/snippet}
 
 {#if error}
 	<p class="error">{error}</p>
@@ -274,13 +310,11 @@
 							<span class="pa" class:won={p.ptsA === 3} class:lost={p.ptsA === 0 && p.ptsB === 3}>
 								<Avatar name={p.a.name} id={p.a.userId} preset={p.a.avatarPreset} src={avatarUrl(p.a)} size={24} />
 								<span class="pn">{p.a.name}</span>
-								{#if p.savesA}<span class="mark" title="Save Calls revealed"><ShieldCheck size={11} />{p.savesA}</span>{/if}
-								{#if p.bannedA}<span class="mark ban" title="A match banned by the rival"><Ban size={11} /></span>{/if}
+								{@render marks(p.a.name, played(p, 'a'))}
 							</span>
 							<span class="ps digits"><b class:hi={p.ptsA === 3}>{p.scoreA}</b><i>–</i><b class:hi={p.ptsB === 3}>{p.scoreB}</b></span>
 							<span class="pb" class:won={p.ptsB === 3} class:lost={p.ptsB === 0 && p.ptsA === 3}>
-								{#if p.bannedB}<span class="mark ban" title="A match banned by the rival"><Ban size={11} /></span>{/if}
-								{#if p.savesB}<span class="mark" title="Save Calls revealed"><ShieldCheck size={11} />{p.savesB}</span>{/if}
+								{#if p.b}{@render marks(p.b.name, played(p, 'b'), true)}{/if}
 								{#if p.b}
 									<span class="pn">{p.b.name}</span>
 									<Avatar name={p.b.name} id={p.b.userId} preset={p.b.avatarPreset} src={avatarUrl(p.b)} size={24} />
@@ -301,9 +335,9 @@
 				<ul class="pairs preview">
 					{#each data.next.pairs as p (p.a.userId)}
 						<li class:mine={p.a.userId === me || p.b?.userId === me}>
-							<span class="pa"><Avatar name={p.a.name} id={p.a.userId} preset={p.a.avatarPreset} src={avatarUrl(p.a)} size={24} /><span class="pn">{p.a.name}</span></span>
+							<span class="pa"><Avatar name={p.a.name} id={p.a.userId} preset={p.a.avatarPreset} src={avatarUrl(p.a)} size={24} /><span class="pn">{p.a.name}</span>{#if p.a.userId === me}{@render marks(p.a.name, mineNext())}{/if}</span>
 							<span class="ps muted">v</span>
-							<span class="pb">{#if p.b}<span class="pn">{p.b.name}</span><Avatar name={p.b.name} id={p.b.userId} preset={p.b.avatarPreset} src={avatarUrl(p.b)} size={24} />{:else}<span class="pn">Ghost</span><span class="ghost sm"><GhostIcon size={14} /></span>{/if}</span>
+							<span class="pb">{#if p.b?.userId === me}{@render marks(p.b.name, mineNext(), true)}{/if}{#if p.b}<span class="pn">{p.b.name}</span><Avatar name={p.b.name} id={p.b.userId} preset={p.b.avatarPreset} src={avatarUrl(p.b)} size={24} />{:else}<span class="pn">Ghost</span><span class="ghost sm"><GhostIcon size={14} /></span>{/if}</span>
 						</li>
 					{/each}
 				</ul>
@@ -312,57 +346,23 @@
 	{/if}
 	{/if}
 
-	{#if pickRound && mode === 'overview'}
-		<section class="card calls">
+	{#if pickRound}
+		<div class="matchday" data-guide="h2h-calls">
 			{#if pickErr && !picks}
 				<p class="error">{pickErr}</p>
 			{:else if !picks}
-				<p class="muted small">Loading your calls…</p>
+				<p class="muted small">Loading the matches…</p>
 			{:else}
-				<div class="rhead" data-guide="h2h-calls">
-					{#if hubRound(picks.round.key)}<a class="rlink" href={hubRound(picks.round.key)}><b>Your matchday · {roundName(picks.round)}</b><ChevronRight size={14} /></a>{:else}<b>Your matchday · {roundName(picks.round)}</b>{/if}
-					<span class="muted small">
-						{#if picks.closed}
-							closed
-						{:else}
-							{#if untipped}<span class="todo">{untipped} to tip</span> · {/if}<ShieldCheck size={12} /> {picks.saveCallsLeft} of {picks.saveCalls} left · <Ban size={12} /> {picks.ghost ? 'no rival' : picks.mine.ban ? 'placed' : 'open'}
-						{/if}
-					</span>
-				</div>
-				<p class="muted small chelp">
-					{#if picks.ghost}
-						A Save Call counts double for you — the tip you would bet the house on. You play the Ghost this matchday, so there is no one to ban.
-					{:else if picks.paired}
-						A Save Call counts double for you — the tip you would bet the house on. Your ban takes a match away from {picks.rival?.name ?? 'your rival'} — they only see it once it kicks off. A ban on a Save Call cancels the double.
-					{:else}
-						You are not paired this matchday.
-					{/if}
-				</p>
-				{#if pickErr}<p class="error small">{pickErr}</p>{/if}
-				<ul class="cmatches">
-					{#each picks.matches as m (m.id)}
-						<li class:locked={m.locked}>
-							<a class="cteams" href={`/m/${m.id}`}>
-								<span class="ct"><img src={logo(m.home)} alt="" class="crest" />{m.home?.name ?? '?'}</span>
-								<span class="ct"><img src={logo(m.away)} alt="" class="crest" />{m.away?.name ?? '?'}</span>
-							</a>
-							<a class="cwhen muted small" href={`/m/${m.id}`}>
-								{#if m.ftHome !== undefined}<span class="digits">{m.ftHome}–{m.ftAway}</span>{:else}{kick(m.kickoff)}{/if}
-								{#if m.tip}<span class="capsule digits" class:dim={m.locked}>{m.tip.ftHome}–{m.tip.ftAway}</span>{:else if !m.locked}<span class="capsule todo">no tip</span>{:else}<span class="capsule dim">–</span>{/if}
-								{#if m.rivalSaved}<span class="mark" title="{picks.rival?.name} made this a Save Call"><ShieldCheck size={11} /> {picks.rival?.name}</span>{/if}
-								{#if m.rivalBanned}<span class="mark ban" title="{picks.rival?.name} banned this for you"><Ban size={11} /> banned</span>{/if}
-							</a>
-							<span class="cbtns">
-								<button class="pk" data-guide={m.id === guideMatch ? 'h2h-save' : undefined} class:on={m.saved} disabled={m.locked || picks.closed || !!pickBusy || (!m.saved && picks.saveCallsLeft === 0)} aria-label={m.saved ? 'Take the Save Call back' : 'Save Call'} title={m.saved ? 'Take the Save Call back' : 'Save Call: counts double for you'} onclick={() => setPick(m, 'save')}><ShieldCheck size={15} /></button>
-								{#if !picks.ghost && picks.paired}
-									<button class="pk ban" data-guide={m.id === guideMatch ? 'h2h-ban' : undefined} class:on={m.banned} disabled={m.locked || picks.closed || !!pickBusy} aria-label={m.banned ? 'Lift the ban' : 'Ban for your rival'} title={m.banned ? 'Lift the ban' : `Ban: does not count for ${picks.rival?.name ?? 'your rival'}`} onclick={() => setPick(m, 'ban')}><Ban size={15} /></button>
-								{/if}
-							</span>
-						</li>
-					{/each}
-				</ul>
+				<PoolMatchday
+					{picks}
+					name={roundName(picks.round)}
+					sub={matchdaySub}
+					logo={competitionLogoUrl(season?.competition?.id ? { id: season.competition.id, logo: season.competition.logo ?? '' } : null)}
+					href={hubRound(picks.round.key)}
+					onChanged={matchdayChanged}
+				/>
 			{/if}
-		</section>
+		</div>
 	{/if}
 
 	<section class="card board" data-guide="h2h-table">
@@ -735,113 +735,11 @@
 		border-color: var(--live, #e0443e);
 		color: var(--live, #e0443e);
 	}
-	.chelp {
-		margin: 0.3rem 0 0.4rem;
-	}
-	.error.small {
-		font-size: 0.8rem;
-	}
-	.cmatches {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-	.cmatches li {
-		display: grid;
-		grid-template-columns: 1fr auto auto;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.45rem 0;
-		border-bottom: 1px solid var(--border);
-	}
-	.cmatches li:last-child {
-		border-bottom: 0;
-	}
-	.cmatches li.locked .cteams {
-		color: var(--muted);
-	}
-	.cteams {
-		display: flex;
-		flex-direction: column;
-		gap: 0.15rem;
-		min-width: 0;
-		font-size: 0.82rem;
-		font-weight: 600;
-		color: inherit;
-		text-decoration: none;
-	}
-	.cwhen {
-		text-decoration: none;
-	}
-	.capsule {
-		display: inline-flex;
-		align-items: center;
-		height: 20px;
-		padding: 0 0.45rem;
-		border-radius: var(--radius-pill);
-		border: 1px solid var(--accent);
-		color: var(--accent);
-		font-size: 0.72rem;
-		font-weight: 700;
-	}
-	.capsule.dim {
-		border-color: var(--border);
-		color: var(--muted);
-	}
-	.capsule.todo,
 	.todo {
 		color: var(--accent);
 		font-weight: 700;
 	}
-	.capsule.todo {
-		border-style: dashed;
-	}
-	.ct {
-		display: flex;
-		align-items: center;
-		gap: 0.35rem;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.crest {
-		width: 16px;
-		height: 16px;
-		object-fit: contain;
-	}
-	.cwhen {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-end;
-		gap: 0.15rem;
-		text-align: right;
-	}
-	.cbtns {
-		display: inline-flex;
-		gap: 0.3rem;
-	}
-	.pk {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 34px;
-		height: 34px;
-		border-radius: 50%;
-		border: 1px solid var(--border);
-		background: var(--surface-2);
-		color: var(--muted);
-	}
-	.pk.on {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: var(--accent-fg);
-	}
-	.pk.ban.on {
-		background: var(--live, #e0443e);
-		border-color: var(--live, #e0443e);
-		color: #fff;
-	}
-	.pk:disabled {
-		opacity: 0.45;
+	.matchday {
+		margin-bottom: 0.8rem;
 	}
 </style>

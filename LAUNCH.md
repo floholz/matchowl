@@ -19,7 +19,7 @@ Started 2026-12-05. Order set 2026-12-05 from floholz's answers.
 
 | # | Task | Phase | Status | Needs first |
 |---|------|-------|--------|-------------|
-| 1 | [Pool page: matchday visuals](#1-pool-page-matchday-visuals) | A · product | ⬜ | — |
+| 1 | [Pool page: matchday visuals](#1-pool-page-matchday-visuals) | A · product | ✅ | — |
 | 2 | [Money: strategy decision](#2-money-strategy-decision) | A · product | ⬜ | — |
 | 3 | [Badges & achievements](#3-badges--achievements) | A · product | ⬜ | 2 (paid badges?) |
 | 4 | [Public user page](#4-public-user-page) | A · product | ⬜ | 3, public/private pools |
@@ -59,14 +59,10 @@ Started 2026-12-05. Order set 2026-12-05 from floholz's answers.
 
 ### 1. Pool page: matchday visuals
 
-How the current matchday and its matches are shown on the pool page, from
-what came up in real alpha use.
-
-**Today:** h2h pools have the matchday strip, the selected matchday's duels
-and checklist, then the table. Classic pools have the board (Total / Tips /
-Forecast).
-
-**To work out:** the alpha findings (list them here), FigCraft proposals.
+✅ 2026-12-06: the selected matchday's matches use the standard match
+card (pool picks on the capsule, picks in the tip drawer, duel points), and
+the duel list shows each player's own Save Calls and ban. See PLAN.md's
+decision log; drawn on FigCraft's Proposals page.
 
 ---
 

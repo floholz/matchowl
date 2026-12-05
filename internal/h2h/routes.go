@@ -75,11 +75,11 @@ func roundView(app core.App, lg *core.Record, row *core.Record, pp *people, with
 		pairs = append(pairs, map[string]any{
 			"a": pp.get(p.A), "b": pp.get(p.B),
 			"scoreA": p.ScoreA, "scoreB": p.ScoreB, "ptsA": p.PtsA, "ptsB": p.PtsB,
-			// Revealed picks: save calls that have kicked off, and whether
-			// the rival's ban is out.
+			// Revealed picks, each on the side of whoever played them: save
+			// calls that have kicked off, and whether their ban is out.
 			"savesA": savesA, "savesB": savesB,
-			"bannedA": shown[p.B] != nil && shown[p.B].Ban != "",
-			"bannedB": p.B != Ghost && shown[p.A] != nil && shown[p.A].Ban != "",
+			"banUsedA": p.B != Ghost && shown[p.A] != nil && shown[p.A].Ban != "",
+			"banUsedB": shown[p.B] != nil && shown[p.B].Ban != "",
 		})
 	}
 	var ids []string
@@ -125,11 +125,26 @@ func picksView(app core.App, lg *core.Record, uid string, r tournaments.Round, p
 	}
 	closed := false
 	status := "upcoming"
+	// My duel points per counted match (save calls and the rival's ban
+	// applied), once the round has opened.
+	var points map[string]int
+	counted := map[string]bool{}
 	if row, _ := app.FindFirstRecordByFilter("h2h_rounds", "pool = {:p} && key = {:k}",
 		map[string]any{"p": lg.Id, "k": r.Key}); row != nil {
 		status = row.GetString("status")
 		closed = status == "closed"
+		res := ResultsOf(row)
+		if res == nil {
+			res, _ = Compute(app, lg, row)
+		}
+		if res != nil {
+			points = res.Breakdown[uid]
+			for _, id := range res.Counted {
+				counted[id] = true
+			}
+		}
 	}
+	structures := tournaments.NewStructureCache(app)
 	matches := make([]map[string]any, 0, len(r.MatchIDs))
 	for _, id := range r.MatchIDs {
 		m, err := app.FindRecordById("matches", id)
@@ -137,6 +152,10 @@ func picksView(app core.App, lg *core.Record, uid string, r tournaments.Round, p
 			continue
 		}
 		v := matchView(app, m, now)
+		v["knockout"] = structures.IsKnockoutMatch(m)
+		if counted[id] {
+			v["points"] = points[id] // missing = 0
+		}
 		if t, err := app.FindFirstRecordByFilter("tips", "user = {:u} && match = {:m}",
 			map[string]any{"u": uid, "m": id}); err == nil {
 			v["tip"] = map[string]any{"ftHome": t.GetInt("ftHome"), "ftAway": t.GetInt("ftAway")}

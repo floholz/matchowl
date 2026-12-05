@@ -11,6 +11,17 @@ matching section of this file.
 
 ## [Unreleased]
 
+### Changed
+
+- **Head-to-head pool page:** the selected matchday's matches use the
+  same match card as everywhere else, for every matchday (played ones
+  too). The tip capsule carries this pool's Save Call and ban badges, the
+  tip drawer holds the Save Call and ban buttons, and the points column
+  shows your duel points. The separate "Your matchday" panel is gone.
+- **Duel list:** the Save Call and ban marks sit on the side of the player
+  who played them ("has used their ban"), not on the player who was
+  banned. Your own picks show there as soon as you place them.
+
 ## [1.0.0-alpha.12] - 2026-11-24
 
 The backfill release. A match the server missed entirely, during an
