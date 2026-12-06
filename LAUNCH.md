@@ -329,9 +329,8 @@ templates, and German versions of the legal texts (decided 2026-09-13).
   goes to login with a link to the site.
 - PWA screenshots, page titles, OG meta.
 - Ops: backups with a restore test, monitoring (on top of 6), the Resend
-  plan, the last
-  routes that still need the `/api/admin/*` middleware, Google sign-in on
-  the admin origin.
+  plan, the last routes that still need the `/api/admin/*` middleware,
+  Google sign-in on the admin origin.
 - A docs sweep (README, DEPLOY, the bots README) and a security pass.
 - The walkthrough sections that were never reviewed (§5–§13 in PLAN.md):
   review them, or knowingly skip them.
