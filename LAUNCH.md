@@ -20,7 +20,7 @@ Started 2026-12-05. Order set 2026-12-05 from floholz's answers.
 | # | Task | Phase | Status | Needs first |
 |---|------|-------|--------|-------------|
 | 1 | [Pool page: matchday visuals](#1-pool-page-matchday-visuals) | A · product | ✅ | — |
-| 2 | [Money: strategy decision](#2-money-strategy-decision) | A · product | 💬 | — |
+| 2 | [Money: strategy decision](#2-money-strategy-decision) | A · product | ✅ | — |
 | 3 | [Badges & achievements](#3-badges--achievements) | A · product | ⬜ | 2 (paid badges?) |
 | 4 | [Public user page](#4-public-user-page) | A · product | ⬜ | 3, public/private pools |
 | 5 | [Bots + the Ghost](#5-bots--the-ghost) | A · product | ⬜ | — |
@@ -68,45 +68,11 @@ decision log; drawn on FigCraft's Proposals page.
 
 ### 2. Money: strategy decision
 
-Options that could at least bring in some money. Ads are now possible but
-need their own discussion. Candidates: **day-one restrictions lifted by a
-paid plan**, or **paying per pool or per feature**.
-
-**Today:** Ko-fi link only. Running costs are the API-Football plan, the
-VPS, Resend, the domains, and later the LLM bots.
-
-**Ads (decided 2026-12-06):**
-- **Generic, native slots, never anything that blocks the UI.** A sponsor
-  card that looks like part of the app and carries an "Ad"/"Sponsored"
-  label: between matchday groups in the match list, on the match detail
-  page, maybe on the pool page. No fullscreen ads, no interstitials, no
-  waiting.
-- **Filled by Matchowl itself for v1:** the Ko-fi link and floholz's other
-  apps (house ads). No third-party scripts, so no consent banner. Content
-  is managed in admin (image, text, link, start/end, which slots).
-- **Direct sponsors later:** the same slots can carry a paying sponsor,
-  ideally one that covers the fixed costs. Blocked until the Impressum
-  question is solved (see below).
-- **Programmatic ads (AdSense etc.): not for v1.** At the expected traffic
-  they'd earn tens of euros a month, and they bring a CMP/consent banner and
-  third-party scripts. Revisit with real traffic data; the slots make that
-  a matter of what fills them.
-- **Betting ads are not ruled out.** floholz prefers letting each user
-  decide over restricting for everyone. If betting ads ever run: a per-user
-  "hide betting ads" setting, licensed operators only, and no betting ads
-  for minors (needs an age signal we don't have today).
-
-**The Impressum blocker:** any money coming in (a sponsor, ads, a paid
-plan) ends the "private, non-commercial" status and requires an Impressum
-with a postal address. floholz doesn't want a personal address public for now.
-A c/o Impressum service would solve that, but it isn't decided. Until then,
-v1 runs with house ads and Ko-fi only.
-
-**Still to decide here:**
-- Model: subscription, one-time payment, per pool (the owner pays), or per
-  feature. What stays free for good. Depends on the Impressum blocker.
-- Which features count as paid candidates. This feeds 3, 4, 5 and 6.
-- Whether paying users can hide the slots.
+✅ 2026-12-06: no money comes in for v1 (no Impressum yet). Native ad slots
+filled with house ads, pool limits shown from day one, early-supporter
+perks; payments, sponsors and ad networks come later on the same
+groundwork. The decisions are in PLAN.md's decision log; what gets built
+is under 6.
 
 ---
 
@@ -157,9 +123,47 @@ prompts are hardcoded for the World Cup.
 
 ### 6. Money: limits and paid plan
 
-Build what 2 decided: the entitlements or feature flags, the day-one
-limits, and the payment provider (or only the groundwork for it, if
-payments start after v1).
+Build what 2 decided (2026-12-06). **No payments in v1:** any money coming
+in (a paid plan, a sponsor, ads) needs an Impressum with a postal address,
+and floholz doesn't want a personal address public for now. A c/o
+Impressum service would unblock it; not decided. So v1 builds the
+groundwork, and "paid" means limits granted by admin.
+
+**Ad slots**
+- A generic sponsor card that looks like part of the app, labelled
+  "Ad"/"Sponsored": between matchday groups in the match list, on the
+  match detail page, maybe on the pool page. Never fullscreen, never
+  blocking, no waiting.
+- Filled from admin (image, text, link, start/end, which slots). For v1:
+  Ko-fi and floholz's other apps. No third-party scripts, so no consent
+  banner.
+- Later: direct sponsors in the same slots (ideally one that covers the
+  fixed costs), then maybe an ad network once traffic justifies it.
+- Betting ads are not ruled out (each user decides). If they ever run: a
+  per-user "hide betting ads" setting, licensed operators only, none for
+  minors (needs an age signal we don't have).
+- Open: whether a paid plan hides the slots.
+
+**Pool limits**
+- **Joining pools is always free and unlimited.**
+- Free users own a limited number of **active pools** (bound to a running
+  season; archived pools don't count): 1–3.
+- Free pools have a **member cap**: 10–20. The WM-Tips leagues were all
+  smaller than 30.
+- The numbers are admin config, not code, and get set before launch.
+- Shown in the UI from day one ("1 of 3 pools", "12 / 20 members"), so the
+  limits are part of the app, not something added later.
+- Lowering a limit never takes anything away: it only blocks creating a
+  new pool or adding a new member; existing pools keep everyone.
+
+**Entitlements**
+- Per-user limits that override the defaults: alpha/beta testers get
+  bigger limits from the start, admin can grant more by hand.
+- Early-supporter perks (WM-Tips players, alpha/beta testers, Ko-fi
+  supporters): higher limits plus a supporter badge (see 3).
+- Later, paid: more pools, bigger pools, pool extras (scoring v2,
+  branding). Model still open (per pool where the owner pays, or a
+  subscription); decided when payments become possible.
 
 ---
 

@@ -1023,6 +1023,16 @@ add more):
 Record walkthrough verdicts and any directional decisions here, newest first,
 one line each with a date.
 
+- 2026-12-06 — Launch task 2, money strategy (LAUNCH.md): no money in
+  v1, since any income needs an Impressum and floholz keeps their address
+  private for now (a c/o service is the open way out). Ads only as native,
+  labelled slots in the regular UI (never fullscreen), filled from admin
+  with Ko-fi and floholz's own apps; direct sponsors and ad networks later;
+  betting ads not ruled out (per-user opt-out if they ever run). Joining
+  pools stays free; free users get 1–3 active owned pools and a 10–20
+  member cap, admin-configurable and visible from day one; lowering a limit
+  never removes anything. Alpha/beta testers and early supporters get
+  higher limits. Built in launch task 6.
 - 2026-12-06 — Launch task 1, pool page matchday visuals (LAUNCH.md):
   the h2h pool page shows the selected matchday's matches as the standard
   match card (MatchGroup + MatchRow) for every matchday, played ones
