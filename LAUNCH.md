@@ -20,7 +20,7 @@ Started 2026-12-05. Order set 2026-12-05 from floholz's answers.
 | # | Task | Phase | Status | Needs first |
 |---|------|-------|--------|-------------|
 | 1 | [Pool page: matchday visuals](#1-pool-page-matchday-visuals) | A · product | ✅ | — |
-| 2 | [Money: strategy decision](#2-money-strategy-decision) | A · product | ⬜ | — |
+| 2 | [Money: strategy decision](#2-money-strategy-decision) | A · product | 💬 | — |
 | 3 | [Badges & achievements](#3-badges--achievements) | A · product | ⬜ | 2 (paid badges?) |
 | 4 | [Public user page](#4-public-user-page) | A · product | ⬜ | 3, public/private pools |
 | 5 | [Bots + the Ghost](#5-bots--the-ghost) | A · product | ⬜ | — |
@@ -75,12 +75,38 @@ paid plan**, or **paying per pool or per feature**.
 **Today:** Ko-fi link only. Running costs are the API-Football plan, the
 VPS, Resend, the domains, and later the LLM bots.
 
-**To decide here (just the strategy):**
+**Ads (decided 2026-12-06):**
+- **Generic, native slots, never anything that blocks the UI.** A sponsor
+  card that looks like part of the app and carries an "Ad"/"Sponsored"
+  label: between matchday groups in the match list, on the match detail
+  page, maybe on the pool page. No fullscreen ads, no interstitials, no
+  waiting.
+- **Filled by Matchowl itself for v1:** the Ko-fi link and floholz's other
+  apps (house ads). No third-party scripts, so no consent banner. Content
+  is managed in admin (image, text, link, start/end, which slots).
+- **Direct sponsors later:** the same slots can carry a paying sponsor,
+  ideally one that covers the fixed costs. Blocked until the Impressum
+  question is solved (see below).
+- **Programmatic ads (AdSense etc.): not for v1.** At the expected traffic
+  they'd earn tens of euros a month, and they bring a CMP/consent banner and
+  third-party scripts. Revisit with real traffic data; the slots make that
+  a matter of what fills them.
+- **Betting ads are not ruled out.** floholz prefers letting each user
+  decide over restricting for everyone. If betting ads ever run: a per-user
+  "hide betting ads" setting, licensed operators only, and no betting ads
+  for minors (needs an age signal we don't have today).
+
+**The Impressum blocker:** any money coming in (a sponsor, ads, a paid
+plan) ends the "private, non-commercial" status and requires an Impressum
+with a postal address. floholz doesn't want a personal address public for now.
+A c/o Impressum service would solve that, but it isn't decided. Until then,
+v1 runs with house ads and Ko-fi only.
+
+**Still to decide here:**
 - Model: subscription, one-time payment, per pool (the owner pays), or per
-  feature. What stays free for good.
-- Ads: yes or no for v1. If yes, they need a consent banner and change the
-  legal status (see 11).
+  feature. What stays free for good. Depends on the Impressum blocker.
 - Which features count as paid candidates. This feeds 3, 4, 5 and 6.
+- Whether paying users can hide the slots.
 
 ---
 
