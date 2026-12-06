@@ -151,6 +151,10 @@ groundwork, and "paid" means limits granted by admin.
 - Free pools have a **member cap**: 10–20. The WM-Tips leagues were all
   smaller than 30.
 - The numbers are admin config, not code, and get set before launch.
+  Start on the low side and raise them later: raising is a gift, lowering
+  is a restriction. Log each time someone hits a limit, so the numbers
+  can be tuned on data. The member cap leans generous, since it blocks an
+  invited friend, not the owner.
 - Shown in the UI from day one ("1 of 3 pools", "12 / 20 members"), so the
   limits are part of the app, not something added later.
 - Lowering a limit never takes anything away: it only blocks creating a
