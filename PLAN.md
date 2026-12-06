@@ -1029,10 +1029,11 @@ one line each with a date.
   labelled slots in the regular UI (never fullscreen), filled from admin
   with Ko-fi and floholz's own apps; direct sponsors and ad networks later;
   betting ads not ruled out (per-user opt-out if they ever run). Joining
-  pools stays free; free users get 1–3 active owned pools and a 10–20
-  member cap, admin-configurable and visible from day one; lowering a limit
-  never removes anything. Alpha/beta testers and early supporters get
-  higher limits. Built in launch task 6.
+  pools stays free; free users own 1 active pool (beta users 3), pools
+  cap at 20 members; admin-configurable, visible from day one, started low
+  and raised on data (every limit hit is recorded); lowering a limit never
+  removes anything. Early supporters get higher limits. Built in launch
+  task 7, on top of a new task 6 (logging & metrics).
 - 2026-12-06 — Launch task 1, pool page matchday visuals (LAUNCH.md):
   the h2h pool page shows the selected matchday's matches as the standard
   match card (MatchGroup + MatchRow) for every matchday, played ones
